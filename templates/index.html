@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_count }}</div>
+        <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card completed">
+        <div class="stat-number">{{ completed_count }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card pending">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+</div>
+
+{% if error %}
+    <div class="alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <h2>Add a New Task</h2>
+    <form action="/create" method="post" class="add-form">
+        <input type="number" name="id" placeholder="ID (e.g., 1)" required>
+        <input type="text" name="title" placeholder="Enter task description..." required>
+        <select name="completed">
+            <option value="0">Pending</option>
+            <option value="1">Completed</option>
+        </select>
+        <button type="submit" class="btn">+ Add Task</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Your Tasks</h2>
+    <form method="get" action="/" class="filter-bar">
+        <input type="text" name="search" placeholder="Search by Task ID or Title..." value="{{ search }}">
+        <select name="filter_status">
+            <option value="all" {% if filter_status == 'all' %}selected{% endif %}>All Tasks</option>
+            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending Only</option>
+            <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>Completed Only</option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+        {% if search or filter_status != 'all' %}
+            <a href="/" class="btn btn-secondary">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if tasks %}
+    <div class="task-list">
+        {% for task in tasks %}
+        <div class="task-item {% if task.completed %}done{% endif %}">
+            <div class="task-info">
+                <span class="task-id">#{{ task.id }}</span>
+                <span class="task-title">{{ task.title }}</span>
+                {% if task.completed %}
+                    <span class="badge badge-done">Completed</span>
+                {% else %}
+                    <span class="badge badge-pending">Pending</span>
+                {% endif %}
+            </div>
+            <div class="task-actions">
+                <form action="/toggle/{{ task.id }}" method="post">
+                    {% if task.completed %}
+                        <button type="submit" class="btn btn-sm btn-warning">Mark Pending</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-sm btn-success">Mark Done</button>
+                    {% endif %}
+                </form>
+                <a href="/edit/{{ task.id }}" class="btn btn-sm btn-secondary">Edit</a>
+                <form action="/delete/{{ task.id }}" method="post">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p style="color: #64748b;">No tasks found. Add a task above to get started!</p>
+    {% endif %}
+</div>
+{% endblock %}
